@@ -938,11 +938,11 @@ const WEAPONS={
   stick:{name:'عصا',short:'العصا',price:50,cur:'game',d:20,p:.4,r:1.75,clip:'club',mat:WOOD_MAT,geo:mergeParts([{g:new THREE.CylinderGeometry(.017,.022,.95,8),m:M4(0,.3,0),c:0x7a5230},{g:GEO.cyl,m:M4(0,-.12,0,0,0,0,.022,.12,.022),c:0x4a2f18}])},
   club:{name:'الهجرة الذهبية',short:'الهجرة',price:100,cur:'game',d:32,p:.65,r:1.85,clip:'club',mat:CLUB_MAT,geo:CLUB_GEO},
   bat:{name:'مضرب حديد',short:'المضرب',price:600,cur:'game',d:40,p:.75,r:1.9,clip:'club',mat:CLUB_MAT,geo:mergeParts([{g:new THREE.CylinderGeometry(.035,.016,.82,12),m:M4(0,.32,0),c:0xb8bcc2},{g:GEO.cyl,m:M4(0,-.12,0,0,0,0,.02,.14,.02),c:0x111111},{g:GEO.cyl,m:M4(0,-.2,0,0,0,0,.03,.02,.03),c:0x111111}])},
-  sword:{name:'سيف العرضة',lv:5,short:'السيف',price:15000,cur:'game',d:55,p:.85,r:2.1,clip:'club',mat:CLUB_MAT,geo:mergeParts([{g:GEO.box,m:M4(0,.5,0,0,0,0,.012,.85,.045),c:0xdfe3e8},{g:GEO.box,m:M4(0,.07,0,0,0,0,.025,.03,.16),c:0xd4a017},{g:GEO.cyl,m:M4(0,-.04,0,0,0,0,.018,.16,.018),c:0x5a1a0a},{g:GEO.sph,m:M4(0,-.13,0,0,0,0,.025,.025,.025),c:0xd4a017}])},
+  sword:{name:'سيف العرضة',lv:5,short:'السيف',price:10,cur:'cc',d:55,p:.85,r:2.1,clip:'club',mat:CLUB_MAT,geo:mergeParts([{g:GEO.box,m:M4(0,.5,0,0,0,0,.012,.85,.045),c:0xdfe3e8},{g:GEO.box,m:M4(0,.07,0,0,0,0,.025,.03,.16),c:0xd4a017},{g:GEO.cyl,m:M4(0,-.04,0,0,0,0,.018,.16,.018),c:0x5a1a0a},{g:GEO.sph,m:M4(0,-.13,0,0,0,0,.025,.025,.025),c:0xd4a017}])},
   pistol:{name:'مسدس',lv:3,short:'المسدس',price:4000,cur:'game',gun:true,d:34,p:.35,r:26,rate:.38,clip:'club',mat:GUN_MAT,rot:[Math.PI/2,0,0],off:[0,-.07,-.01],geo:mergeParts([{g:GEO.box,m:M4(0,.035,.07,0,0,0,.032,.038,.19),c:0x2a2b2e},{g:GEO.box,m:M4(0,-.045,.0,-.28,0,0,.03,.11,.05),c:0x121212},{g:GEO.box,m:M4(0,-.005,.04,0,0,0,.012,.03,.05),c:0x121212}])},
-  rifle:{name:'رشاش',lv:6,short:'الرشاش',price:25000,cur:'game',gun:true,auto:true,d:30,p:.45,r:34,rate:.13,clip:'club',mat:GUN_MAT,rot:[Math.PI/2,0,0],off:[0,-.07,-.01],geo:mergeParts([{g:GEO.box,m:M4(0,.03,.14,0,0,0,.045,.07,.5),c:0x2b2d24},{g:GEO.cyl,m:M4(0,.04,.5,Math.PI/2,0,0,.013,.26,.013),c:0x111111},{g:GEO.box,m:M4(0,0,-.2,0,0,0,.04,.08,.24),c:0x4a3520},{g:GEO.box,m:M4(0,-.09,.16,.25,0,0,.032,.13,.05),c:0x151515},{g:GEO.box,m:M4(0,-.05,.0,-.3,0,0,.03,.1,.045),c:0x151515}])},
+  rifle:{name:'رشاش',lv:6,short:'الرشاش',price:15,cur:'cc',gun:true,auto:true,d:30,p:.45,r:34,rate:.13,clip:'club',mat:GUN_MAT,rot:[Math.PI/2,0,0],off:[0,-.07,-.01],geo:mergeParts([{g:GEO.box,m:M4(0,.03,.14,0,0,0,.045,.07,.5),c:0x2b2d24},{g:GEO.cyl,m:M4(0,.04,.5,Math.PI/2,0,0,.013,.26,.013),c:0x111111},{g:GEO.box,m:M4(0,0,-.2,0,0,0,.04,.08,.24),c:0x4a3520},{g:GEO.box,m:M4(0,-.09,.16,.25,0,0,.032,.13,.05),c:0x151515},{g:GEO.box,m:M4(0,-.05,.0,-.3,0,0,.03,.1,.045),c:0x151515}])},
   ajra:{name:'عجرا',short:'العجرا',price:0,cur:'npc',d:18,p:.4,r:1.7,clip:'club',mat:WOOD_MAT,geo:mergeParts([{g:new THREE.CylinderGeometry(.014,.02,.9,7),m:M4(0,.28,0),c:0x6b4a2a},{g:GEO.sph,m:M4(0,.73,0,0,0,0,.035,.04,.035),c:0x5a3d22}])},
-  khanjar:{name:'الشبرية الذهبية',lv:4,short:'الشبرية',price:8000,cur:'game',d:45,p:.6,r:1.45,clip:'stab',mat:CLUB_MAT,geo:mergeParts([{g:GEO.box,m:M4(0,.2,.015,.25,0,0,.008,.26,.04),c:0xe8ecef},{g:GEO.box,m:M4(0,.05,0,0,0,0,.02,.025,.08),c:0xd4a017},{g:GEO.cyl,m:M4(0,-.04,0,0,0,0,.02,.13,.02),c:0xc9a227}])},
+  khanjar:{name:'الشبرية الذهبية',lv:4,short:'الشبرية',price:5,cur:'cc',d:45,p:.6,r:1.45,clip:'stab',mat:CLUB_MAT,geo:mergeParts([{g:GEO.box,m:M4(0,.2,.015,.25,0,0,.008,.26,.04),c:0xe8ecef},{g:GEO.box,m:M4(0,.05,0,0,0,0,.02,.025,.08),c:0xd4a017},{g:GEO.cyl,m:M4(0,-.04,0,0,0,0,.02,.13,.02),c:0xc9a227}])},
 };
 
 let CHAR_ID=0;
@@ -2006,11 +2006,17 @@ function drawMini(){
   // سهم للهدف لو بعيد
   if(MK){const m=MK.follow?MK.follow.pos:MK.pos;const d=Math.hypot(m.x-p.x,m.z-p.z);if(d*sc>W/2-10){c.save();c.translate(W/2,W/2);c.rotate(Math.atan2(m.z-p.z,m.x-p.x)+camYaw+1.5*Math.PI);c.fillStyle='#ffc400';c.beginPath();c.moveTo(0,-W/2+4);c.lineTo(9,-W/2+20);c.lineTo(-9,-W/2+20);c.fill();c.restore();}}
 }
-// ===================== تسجيل الأسماء (ما يصير لاعبين بنفس الاسم) =====================
+// ===================== محفظة الأكواد (cc) =====================
+// رصيدك بالريال محفوظ أونلاين باسمك (على نفس سيرفرات لعبة RPMX) وتشحنه من موقع المحفظة بالأكواد.
+// كل شحن وكل شراء ينحفظ كعملية مستقلة: rpmx7/cc/mk/e/<اسمك>/<رقم>، والرصيد = مجموعها.
+// اسمك ينسجل في rpmx7/cc/mk/p/<اسمك> عشان موقع المحفظة يعرف إنه موجود في اللعبة.
 const CCM=(()=>{
-  const PRE='mshakel/names/';
+  const PRE='cc/mk/',WK='mk_wallet',EK='mk_ev',PK='mk_pend';
+  const gj=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+  const pj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const low=s=>String(s||'').trim().toLowerCase();
   const key=n=>low(n).replace(/[\s/+#]+/g,'_').slice(0,20)||'x';
+  const now=()=>{try{return new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})}catch(e){return''}};
   let me=localStorage.getItem('mk_dev');if(!me){me=Math.random().toString(36).slice(2,12);try{localStorage.setItem('mk_dev',me)}catch(e){}}
   const Mq={
     BROKERS:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],
@@ -2049,16 +2055,129 @@ const CCM=(()=>{
       await new Promise(r=>setTimeout(r,ms||1800));this.hs=this.hs.filter(x=>x!==h);
       this.socks.forEach(ws=>{const id=this.pid=(this.pid%60000)+1;this.send(ws,this.pkt(0xA2,[id>>8,id&255,...this.str(t)]))});
       return got},
+    // اشتراك دائم (للمراقب): يرجع يشترك لحاله إذا انقطع الاتصال
+    subs:[],sub(t,f){t=this.NS+t;const h={t,f,live:1};this.hs.push(h);this.subs.push(t);this.resub();return()=>{this.hs=this.hs.filter(x=>x!==h);this.subs=this.subs.filter(x=>x!==t);}},
+    resub(){this.socks.forEach(ws=>{ws._subs=ws._subs||new Set();this.subs.forEach(t=>{if(!ws._subs.has(t)){ws._subs.add(t);const id=this.pid=(this.pid%60000)+1;this.send(ws,this.pkt(0x82,[id>>8,id&255,...this.str(t),0]));}});});},
     async pub(t,d,retain){await this.connect();const body=[...this.str(this.NS+t),...(d==null?[]:this.enc.encode(JSON.stringify(d)))];
       this.socks.forEach(ws=>this.send(ws,this.pkt(0x30|(retain?1:0),body)))},
   };
-  async function free(n){n=String(n||'').trim().replace(/\s+/g,' ');const r=await Mq.get(PRE+key(n),1500);if(r===null)return null;return !r.some(d=>d&&d.owner&&d.owner!==me);}
-  async function register(n){n=String(n||'').trim().replace(/\s+/g,' ');if(!n)return'اكتب اسمك';
-    const r=await Mq.get(PRE+key(n),1500);if(r===null)return'تأكد إن النت شغال وجرب مرة ثانية';
+  const name=()=>SAVE.ccName||'';
+  const evTop=(n,id)=>PRE+'e/'+key(n)+'/'+id;
+  function W(){const o=gj(WK,{})||{};const w={player:o.player||'',balance:typeof o.balance==='number'?o.balance:0,used:Array.isArray(o.used)?o.used:[],log:Array.isArray(o.log)?o.log:[],t:o.t||0};
+    if(name()&&low(w.player)!==low(name()))return{player:name(),balance:0,used:w.used,log:[],t:0};return w}
+  const setW=w=>pj(WK,w);
+  const cacheOf=n=>(gj(EK,{})||{})[low(n)]||{};
+  const setCache=(n,ev)=>{const c=gj(EK,{})||{};c[low(n)]=ev;pj(EK,c)};
+  const pend=()=>{const p=gj(PK,[]);return Array.isArray(p)?p:[]};
+  let onChange=null;
+  function apply(n,ev){const L=Object.values(ev).filter(e=>e&&typeof e.a==='number').sort((a,b)=>(a.ts||0)-(b.ts||0));
+    const w=W();w.player=n;w.balance=L.reduce((s,e)=>s+e.a,0);w.log=L.slice(-60).map(e=>({t:e.t,a:e.a,d:e.d||''}));w.t=Date.now();setW(w);setCache(n,ev);if(onChange)onChange()}
+  function addEv(n,a,t){const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n,a,t,d:now(),ts:Date.now()};
+    pj(PK,pend().concat([e]));const ev=cacheOf(n);ev[e.id]=e;apply(n,ev);Mq.pub(evTop(n,e.id),e,true);setTimeout(()=>sync(true),2500);return e}
+  let _sy=null,_at=0,_reg='';
+  function sync(force){
+    const n=name();if(!n)return Promise.resolve(false);
+    if(_sy)return _sy;if(!force&&Date.now()-_at<4000)return Promise.resolve(true);
+    const job=(async()=>{const r=await Mq.get(evTop(n,'+'),2000);if(low(name())!==low(n))return false;if(r===null)return false;
+      const old=cacheOf(n);
+      if(!r.length&&Object.keys(old).length){Mq.socks.forEach(ws=>{try{ws.close()}catch(e){}});Mq.socks=[]}
+      const ev=Object.assign({},old);r.forEach(e=>{if(e&&e.id&&typeof e.a==='number')ev[e.id]=e});
+      const keep=[];pend().forEach(e=>{if(low(e.n)!==low(n)){keep.push(e);return}if(!r.some(x=>x&&x.id===e.id)){ev[e.id]=e;keep.push(e);Mq.pub(evTop(n,e.id),e,true)}});
+      pj(PK,keep);apply(n,ev);_at=Date.now();
+      if(_reg!==low(n)){_reg=low(n);Mq.pub(PRE+'p/'+key(n),{name:n,owner:me,t:Date.now()},true)}
+      return true})();
+    _sy=Promise.race([job,new Promise(r=>setTimeout(()=>r(false),15000))]).catch(()=>false).finally(()=>{_sy=null});
+    return _sy}
+  // تسجيل اسمك (ما يصير لاعبين بنفس الاسم)
+  async function register(n){
+    n=String(n||'').trim().replace(/\s+/g,' ');
+    if(!n)return'اكتب اسمك';if(n.length>20)return'الاسم طويل، خله ٢٠ حرف أو أقل';
+    const r=await Mq.get(PRE+'p/'+key(n),1500);if(r===null)return'تأكد إن النت شغال وجرب مرة ثانية';
     if(r.some(d=>d&&d.owner&&d.owner!==me))return'هالاسم محجوز للاعب ثاني، اختر اسم ثاني';
-    SAVE.ccName=n;save();await Mq.pub(PRE+key(n),{name:n,owner:me,t:Date.now()},true);return null}
-  return{register,free,name:()=>SAVE.pName||''};
+    SAVE.ccName=n;save();_reg=low(n);await Mq.pub(PRE+'p/'+key(n),{name:n,owner:me,t:Date.now()},true);sync(true);return null}
+  async function free(n){n=String(n||'').trim().replace(/\s+/g,' ');const r=await Mq.get(PRE+'p/'+key(n),1500);if(r===null)return null;return !r.some(d=>d&&d.owner&&d.owner!==me);}
+  // المساعد الأول: يشوف إذا فتحت حساب المحفظة لمعرض المشاكل
+  async function opened(n){n=n||name();if(!n)return false;if(gj('mk_opened','')===low(n))return true;
+    const [a,e]=await Promise.all([Mq.get(PRE+'a/'+key(n),1600),Mq.get(evTop(n,'+'),1600)]);
+    if(a===null&&e===null)return null;
+    const ok=(a||[]).some(d=>d&&d.name&&low(d.name)===low(n))||(e||[]).some(d=>d&&typeof d.a==='number');
+    if(ok)pj('mk_opened',low(n));return ok}
+  // المساعد الثاني: يراقب المحفظة كل ثانية، وأول ما تشحن يعلم اللعبة
+  let wOff=null,wName='',wT0=0,wLast=0,onDeposit=null,wAlive=false;
+  function watch(){const n=name();if(!n)return;
+    if(wName!==low(n)){if(wOff)wOff();wName=low(n);wT0=Date.now();
+      wOff=Mq.sub(PRE+'e/'+key(n)+'/#',d=>{if(!d||!d.id||typeof d.a!=='number')return;const ev=cacheOf(n);if(ev[d.id])return;ev[d.id]=d;apply(n,ev);
+        if(d.a>0&&Date.now()-wT0>2500&&onDeposit)onDeposit(d.a);});
+      Mq.sub(PRE+'a/'+key(n),d=>{if(d&&d.name&&low(d.name)===low(n)){const was=gj('mk_opened','')===low(n);pj('mk_opened',low(n));if(!was&&Date.now()-wT0>2500&&onDeposit)onDeposit(0);}});}
+    Mq.connect().then(k=>{wAlive=!!k;Mq.resub();});wLast=Date.now();}
+  setInterval(watch,1000);
+  async function buy(price,what){
+    const op=await opened();if(op===null)return'تأكد إن النت شغال وجرب مرة ثانية';
+    if(!op)return'NOACC';
+    const ok=await sync(true);if(!ok)return'تأكد إن النت شغال وجرب مرة ثانية';
+    if(W().balance<price)return'رصيد محفظتك ما يكفي، اشحن من موقع المحفظة';
+    addEv(name(),-price,'شراء: '+what+' (معرض المشاكل)');return null}
+  // تحديث الرصيد: بعد التشغيل، ولما ترجع للعبة، وكل ٢٠ ثانية إذا فيه عمليات ما وصلت
+  setTimeout(()=>sync(),4000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(true)});
+  setInterval(()=>{if(pend().length)sync(true)},20000);
+  return{W,sync,register,buy,name,free,opened,alive:()=>wAlive,set onChange(f){onChange=f},set onDeposit(f){onDeposit=f}};
 })();
+window.CCM=CCM;
+const WALLET_URL='https://tgfhudeyf.github.io/cc/?g=mk';
+// لما يوصل شحن جديد للمحفظة واللعبة مفتوحة
+CCM.onDeposit=a=>{if(a>0){sfx('cash');banner('وصلك شحن 💳','+'+Number(a).toLocaleString('ar-SA')+' ريال في محفظتك',3);}else toast('✅ انفتح حساب محفظتك لمعرض المشاكل');};
+// شراء بالمحفظة: يسأل المساعد الأول، وإذا كل شي تمام يشتري
+async function walletBuy(price,what){
+  if(!CCM.name()){toast('سجّل اسمك أول');return false;}
+  const e=await CCM.buy(price,what);
+  if(e==='NOACC'){const k=await dialog({name:'المحفظة',o:LOOKS.amer},'إنت ما فتحت حساب في المحفظة! افتح حساب المحفظة للعبة معرض المشاكل باسمك «'+CCM.name()+'» وارجع اشترِ.',['افتح المحفظة','بعدين']);
+    if(k==0){save();location.href=WALLET_URL;}return false;}
+  if(e){toast(e);return false;}
+  await dialog({name:'المحفظة',o:LOOKS.amer},'خلاص، شريت '+what+' ✅ وانخصم '+Number(price).toLocaleString('ar-SA')+' ريال من محفظتك.');return true;}
+// اللي تقدر تشتريه بريال المحفظة
+const CC_ITEMS=[
+  {n:'فلوس ٥٠ ألف',d:'٥٠٬٠٠٠ ريال في اللعبة',p:10,give:()=>addMoney(50000)},
+  {n:'فلوس ٣٠٠ ألف',d:'٣٠٠٬٠٠٠ ريال في اللعبة',p:50,give:()=>addMoney(300000)},
+  {n:'فلوس ٧٠٠ ألف',d:'٧٠٠٬٠٠٠ ريال في اللعبة',p:100,give:()=>addMoney(700000)},
+  {n:'فلوس ١٠ مليون',d:'١٠٬٠٠٠٬٠٠٠ ريال في اللعبة',p:1000,give:()=>addMoney(10000000)},
+  {n:'سيف العرضة',d:'أقوى سلاح، يطيّح من ضربة',p:10,ok:()=>SAVE.weapons.includes('sword')?'عندك السيف من قبل':null,give:()=>giveWeapon('sword')},
+  {n:'الشبرية الذهبية',d:'طعنة سريعة وقوية',p:5,ok:()=>SAVE.weapons.includes('khanjar')?'عندك الشبرية من قبل':null,give:()=>giveWeapon('khanjar')},
+  {n:'تاهو 2025 للمعرض',d:'تنزل في موقف فاضي بالمعرض',p:50,ok:()=>SPOTS.some(s=>!s.car)?null:'المعرض مليان',
+    give:()=>{const i=SPOTS.findIndex(s=>!s.car);SAVE.stock[i]='tahoe25';save();const sp=SPOTS[i];const c=new Car('tahoe25',null,sp.x,sp.z-1.2,sp.h);c.forSale=true;sp.car=c;if(SAVE.night)c.lights.forEach(l=>l.visible=true);}},
+];
+function ccScreen(B,again){
+  $('phT').textContent='المحفظة';
+  const arn=n=>Number(n).toLocaleString('ar-SA');
+  if(!CCM.name()){
+    B.innerHTML=`<div style="text-align:center;font-size:40px;margin:8px 0">💳</div>
+      <div style="text-align:center;line-height:1.9;margin-bottom:10px">اكتب اسمك عشان تربط اللعبة بموقع المحفظة.<br><small style="opacity:.7">نفس الاسم تكتبه في موقع المحفظة لما تشحن</small></div>
+      <input id="ccN" maxlength="20" placeholder="اسمك" style="width:100%;padding:12px;border-radius:12px;border:1px solid #444;background:#000;color:#fff;font-size:18px;text-align:center;font-family:inherit">
+      <div style="text-align:center;margin-top:10px"><button class="btn s g" id="ccReg">سجّل</button></div><div id="ccM" style="text-align:center;margin-top:8px;color:#ff7b7b"></div>`;
+    $('ccReg').onclick=async()=>{$('ccM').style.color='#ccc';$('ccM').textContent='لحظة…';const e=await CCM.register($('ccN').value);if(e){$('ccM').style.color='#ff7b7b';$('ccM').textContent=e;return}toast('انربط حسابك بالمحفظة');again()};
+    return;
+  }
+  const w=CCM.W();
+  let h=`<div style="background:linear-gradient(135deg,#ff8a00,#e52e71);border-radius:16px;padding:14px;margin-bottom:10px">
+    <small>رصيد محفظتك · ${CCM.name().replace(/[<>&]/g,'')}</small><div style="font-size:30px;font-weight:900"><span id="ccB">${arn(w.balance)}</span> <small>ريال</small></div>
+    <small id="ccS" style="opacity:.85">⏳ جاري تحديث الرصيد…</small></div>
+    <div style="margin:4px 0 8px;opacity:.8">اشترِ بريال المحفظة:</div>`;
+  CC_ITEMS.forEach((it,i)=>{h+=`<div class="row"><span>${it.n}<br><small>${it.d}</small></span><button class="btn s" data-cc="${i}">${arn(it.p)} ريال</button></div>`;});
+  h+=`<div style="text-align:center;margin-top:10px"><button class="btn s d" id="ccGo">اشحن من موقع المحفظة</button></div>`;
+  B.innerHTML=h;
+  const upd=()=>{const e=$('ccB');if(e)e.textContent=arn(CCM.W().balance)};CCM.onChange=upd;
+  CCM.sync(true).then(ok=>{const s=$('ccS');if(s)s.textContent=ok?'☁️ رصيدك محفوظ باسمك':'⚠️ ما فيه نت، الرصيد ممكن ما يكون محدّث';upd()});
+  $('ccGo').onclick=()=>{save();location.href=WALLET_URL};
+  const sv=$('ccS');if(sv)setTimeout(()=>{const x=$('ccS');if(x)x.textContent+=(CCM.alive()?' · 🤖 مراقب المحفظة شغال':'');},2500);
+  let arm=-1,armT=0;
+  B.querySelectorAll('[data-cc]').forEach(b=>b.onclick=async()=>{
+    const i=+b.dataset.cc,it=CC_ITEMS[i];const no=it.ok&&it.ok();if(no){toast(no);return}
+    if(arm!==i||performance.now()-armT>4000){arm=i;armT=performance.now();b.textContent='متأكد؟';return}
+    arm=-1;b.textContent='لحظة…';b.disabled=true;
+    const ok=await walletBuy(it.p,it.n);b.disabled=false;b.textContent=arn(it.p)+' ريال';
+    if(!ok)return;it.give();upd();
+  });
+}
 // ===================== الأسلحة =====================
 function equip(w){player.setWeapon(w);$('bAct').textContent=isGun(player)?'أطلق':player.weapon?'اضرب':'لكمة';const b=$('bWep');b.classList.toggle('on',!!player.weapon);b.textContent=player.weapon?WEAPONS[player.weapon].short:'بدون سلاح';b.classList.toggle('hide',!SAVE.weapons.length||!!PCAR);}
 function giveWeapon(w){if(!SAVE.weapons.includes(w))SAVE.weapons.push(w);if(w=='club')SAVE.hasClub=true;save();equip(w);}
@@ -2067,14 +2186,15 @@ function shopScreen(B,again){
   let h='<div style="opacity:.8;margin:2px 0 8px">بفلوس اللعبة:</div>';
   const row=(k,W)=>{const own=SAVE.weapons.includes(k);const lk=(W.lv||1)>level();return `<div class="row"><span>${W.name}<br><small>قوة الضربة ${W.d}</small></span>${own?'<b>عندك ✔️</b>':lk?`<b style="opacity:.7">🔒 مستوى ${W.lv}</b>`:`<button class="btn s ${W.cur=='cc'?'':'g'}" data-w="${k}">${W.cur=='cc'?W.price+' ريال محفظة':fmt(W.price)+' ريال'}</button>`}</div>`;};
   for(const k in WEAPONS)if(WEAPONS[k].cur=='game')h+=row(k,WEAPONS[k]);
+  h+='<div style="opacity:.8;margin:12px 0 8px">💳 بريال المحفظة (اشحنها بالأكواد):</div>';
   for(const k in WEAPONS)if(WEAPONS[k].cur=='cc')h+=row(k,WEAPONS[k]);
   B.innerHTML=h;let arm=null,armT=0;
   B.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const k=b.dataset.w,W=WEAPONS[k];
     if(W.cur=='game'){if(!spendMoney(W.price)){toast('فلوسك ما تكفي');return;}giveWeapon(k);toast('اشتريت '+W.name);if(SAVE.mission==4&&k=='club')MS.boughtClub=true;again();return;}
     if(!CCM.name()){toast('سجّل اسمك في المحفظة أول: جوالي ← المحفظة');return;}
     if(arm!==k||performance.now()-armT>4000){arm=k;armT=performance.now();b.textContent='متأكد؟';return;}
-    arm=null;b.textContent='لحظة…';b.disabled=true;const e=await CCM.buy(W.price,W.name);b.disabled=false;
-    if(e){toast(e);again();return;}giveWeapon(k);toast('✅ اشتريت '+W.name);again();});
+    arm=null;b.textContent='لحظة…';b.disabled=true;const ok=await walletBuy(W.price,W.name);b.disabled=false;
+    if(!ok){again();return;}giveWeapon(k);again();});
 }
 // ===================== الجوال =====================
 function openPhone(screen){
@@ -2085,7 +2205,7 @@ function openPhone(screen){
    <div class="app" data-a="map"><i style="background:#0ea5e9">🗺️</i>الخريطة</div>
    <div class="app" data-a="b"><i style="background:#a16207">💰</i>الرصيد</div>
    <div class="app" data-a="set"><i style="background:#525252">⚙️</i>الإعدادات</div>
-</div>`;
+   <div class="app" data-a="w"><i style="background:linear-gradient(135deg,#ff8a00,#e52e71)">💳</i>المحفظة</div></div>`;
    B.querySelectorAll('.app').forEach(a=>a.onclick=()=>show(a.dataset.a));};
   const show=s=>{
     if(s=='m'){$('phT').textContent='المهام';B.innerHTML=MISSIONS.map((m,i)=>`<div class="row ${i<SAVE.mission?'done':i==SAVE.mission?'cur':''}"><span>${i<SAVE.mission?'✔️':i==SAVE.mission?'▶️':'🔒'} ${m.t}</span><small>${i==SAVE.mission?m.d:''}</small></div>`).join('')+(SAVE.mission>=MISSIONS.length?'<div class="row cur">لعب حر: بِع السيارات للزبائن</div>':'');}
@@ -2117,6 +2237,7 @@ function openPhone(screen){
         d.onclick=()=>{SAVE.ws=i;save();drawWheel($('wheel'),i);show('set');};$('wpk').appendChild(d);});
       $('tpB').onclick=()=>{if(PCAR)exitCar();player.pos.set(SHOW.x-6,0,SHOW.z-2);closePhone();};
       $('rstB').onclick=()=>{if(confirmReset()){localStorage.removeItem(SAVE_KEY);location.reload();}};}
+    if(s=='w'){ccScreen(B,()=>show('w'));}
     if(s=='shop'){shopScreen(B,()=>show('shop'));}
     if(s.startsWith('store:'))storeScreen(B,s.slice(6));
     if(s=='clothes')clothesScreen(B,()=>show('clothes'));
@@ -2243,7 +2364,7 @@ function askName(){return new Promise(done=>{
   B.onclick=async()=>{if(busy)return;const n=I.value.trim().replace(/\s+/g,' ');const e=checkName(n);G.innerHTML='';if(e){msg(e);return;}
     busy=true;B.textContent='لحظة…';msg('أشوف إذا الاسم فاضي…',true);
     const err=await CCM.register(n);busy=false;B.textContent='تأكيد';
-    if(!err){SAVE.pName=n;save();msg('تم! أهلاً '+n,true);setTimeout(()=>{S.classList.add('hide');done(n);},600);return;}
+    if(!err){SAVE.pName=n;SAVE.ccReg=1;save();msg('تم! أهلاً '+n,true);setTimeout(()=>{S.classList.add('hide');done(n);},600);return;}
     if(err.indexOf('محجوز')>=0){msg('الاسم «'+n+'» مأخوذ، أحد ثاني سجّل فيه. اختر واحد من هذي:');
       const cand=[];const base=n.replace(/[\u0660-\u0669]+$/,'');while(cand.length<7){const c=base+arDigits(cand.length<3?Math.floor(rnd(1,10))+cand.length*3:Math.floor(rnd(10,999)));if(!cand.includes(c)&&c!==n)cand.push(c);}
       const res=await Promise.all(cand.map(c=>CCM.free(c).catch(()=>null)));const ok=cand.filter((c,i)=>res[i]!==false).slice(0,3);
@@ -2454,6 +2575,7 @@ $('playBtn').onclick=async()=>{
   initAudio();
   if(!SAVE.pName){if(SAVE.ccName&&!checkName(SAVE.ccName)){SAVE.pName=SAVE.ccName;save();}else{$('menu').classList.add('hide');await askName();}}
   LOOKS.player.name=SAVE.pName;player.name=SAVE.pName;
+  if(SAVE.pName&&!SAVE.ccReg){CCM.register(SAVE.pName).then(e=>{if(!e){SAVE.ccReg=1;save();}});}
   if(SAVE.pendName&&!SAVE.ccName){CCM.register(SAVE.pendName).then(e=>{if(!e){delete SAVE.pendName;save();}});}
   $('menu').classList.add('hide');$('ui').classList.remove('hide');started=true;
   if(SAVE.weapons.length)equip(SAVE.weapons[SAVE.weapons.length-1]);camLabel();updLv();
