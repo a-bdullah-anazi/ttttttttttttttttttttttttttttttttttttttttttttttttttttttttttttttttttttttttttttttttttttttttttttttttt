@@ -261,6 +261,9 @@ sky.renderOrder=-1;scene.add(sky);
   es.add(new THREE.Mesh(eg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({color:0xffffff}));pl.position.set(0,7,-5);pl.lookAt(0,0,0);es.add(pl);
   const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,0.02).texture;window.__ENV=scene.environment;
+  const en=new THREE.Scene();en.background=new THREE.Color(0x0c1220);const eg2=new THREE.SphereGeometry(10,16,8);en.add(new THREE.Mesh(eg2,new THREE.MeshBasicMaterial({color:0x141c2e,side:THREE.BackSide})));
+  const pl2=new THREE.Mesh(new THREE.PlaneGeometry(4,2),new THREE.MeshBasicMaterial({color:0x6b5a3a}));pl2.position.set(0,6,-5);pl2.lookAt(0,0,0);en.add(pl2);
+  window.__ENVN=pm.fromScene(en,0.02).texture;
 }
 
 // ---------- خامات مرسومة ----------
@@ -1241,6 +1244,7 @@ class Car{
     let yaw=this.v*Math.tan(this.steer)/wb;
     if(c.hb&&Math.abs(this.v)>8)yaw*=1.55;
     this.h+=yaw*dt;
+    if(this.spinV){this.h+=this.spinV*dt;this.spinV*=Math.exp(-2.6*dt);if(Math.abs(this.spinV)<.02)this.spinV=0;}
     // انزلاق (هجولة)
     const grip=c.hb?1.0:(Math.abs(this.v)>25&&Math.abs(c.st)>.7?3.2:9);
     this.vl+= -yaw*this.v*dt*(c.hb?.55:.12);
@@ -1250,8 +1254,14 @@ class Car{
     this.pos.addScaledVector(f,this.v*dt).addScaledVector(r,this.vl*dt);
     // تصادم مع المباني (دائرتين)
     let hit=false;const rad=this.hw*.95;
-    for(const k of [this.hl*.62,-this.hl*.62]){const p=this.pos.clone().addScaledVector(f,this.zc+k);const q=p.clone();if(collidePoint(q,rad,this===PCAR)){hit=true;this.pos.add(q.sub(p));}}
-    if(hit){const sp=Math.abs(this.v);if(sp>8){sfx('crash');this.damage+=sp;shake(Math.min(.6,sp/40));}this.v*=-.25;this.vl*=.3;}
+    for(const k of [this.hl*.62,-this.hl*.62]){const p=this.pos.clone().addScaledVector(f,this.zc+k);const q=p.clone();if(collidePoint(q,rad,this===PCAR)){
+        const push=q.sub(p);const L=push.length();if(L<1e-5)continue;this.pos.add(push);hit=true;
+        // ينزلق على الجدار بدل ما يوقف فجأة
+        const n=push.multiplyScalar(1/L);const V=f.clone().multiplyScalar(this.v).addScaledVector(r,this.vl);const vn=V.dot(n);
+        if(vn<0){V.addScaledVector(n,-vn*1.25);V.multiplyScalar(.9);const sev=-vn;
+          const o=p.clone().sub(this.pos);this.spinV=clamp((this.spinV||0)+(o.z*n.x-o.x*n.z)*sev*.06,-2.5,2.5);
+          this.v=V.dot(f);this.vl=V.dot(r);
+          if(sev>5)crashFx(this,null,p.clone().addScaledVector(n,-rad).setY(.7),sev);}}}
     // الرصيف: تطلع عليه وتنزل بدل ما توقف
     {let gh=0;const px=this.pos.x,pz=this.pos.z;for(const [x0,z0,x1,z1] of MEDIANS)if(px>x0-.3&&px<x1+.3&&pz>z0-.3&&pz<z1+.3){gh=.3;break;}
      const y0=this.yy||0;if(gh>y0+.05&&Math.abs(this.v)>2){this.v*=.9;if(this===PCAR){shake(.12);sfx('block');}}
@@ -1267,6 +1277,37 @@ class Car{
   circles(){const f=this.fwd;return [this.pos.clone().addScaledVector(f,this.zc+this.hl*.55),this.pos.clone().addScaledVector(f,this.zc-this.hl*.55)];}
   contains(p,pad){const d=p.clone().sub(this.pos);const lz=d.dot(this.fwd)-this.zc,lx=d.dot(this.right);return Math.abs(lz)<this.hl+pad&&Math.abs(lx)<this.hw+pad;}
 }
+// ===================== الحوادث =====================
+const SPK_N=260;const SPK={pos:new Float32Array(SPK_N*3),col:new Float32Array(SPK_N*3),vel:new Float32Array(SPK_N*3),life:new Float32Array(SPK_N),i:0};
+const SPK_G=new THREE.BufferGeometry();SPK_G.setAttribute('position',new THREE.BufferAttribute(SPK.pos,3));SPK_G.setAttribute('color',new THREE.BufferAttribute(SPK.col,3));
+const SPK_M=new THREE.Points(SPK_G,new THREE.PointsMaterial({size:.14,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));SPK_M.frustumCulled=false;scene.add(SPK_M);
+for(let i=0;i<SPK_N;i++)SPK.pos[i*3+1]=-99;
+function sparks(p,n,kind){for(let k=0;k<n;k++){const i=SPK.i=(SPK.i+1)%SPK_N;SPK.pos[i*3]=p.x;SPK.pos[i*3+1]=p.y;SPK.pos[i*3+2]=p.z;
+  const sp=kind==2?rnd(1,3):rnd(3,9);SPK.vel[i*3]=rnd(-1,1)*sp;SPK.vel[i*3+1]=rnd(1,5)*(kind==2?.6:1);SPK.vel[i*3+2]=rnd(-1,1)*sp;SPK.life[i]=kind==2?rnd(1,2):rnd(.25,.6);
+  const c=kind==1?[.9,.95,1]:kind==2?[.35,.35,.36]:[1,rnd(.5,.8),.15];SPK.col[i*3]=c[0];SPK.col[i*3+1]=c[1];SPK.col[i*3+2]=c[2];}}
+function updSparks(dt){for(let i=0;i<SPK_N;i++){if(SPK.life[i]<=0)continue;SPK.life[i]-=dt;const k=i*3;
+  SPK.vel[k+1]-=(SPK.col[k]<.5?-1.5:14)*dt;SPK.pos[k]+=SPK.vel[k]*dt;SPK.pos[k+1]+=SPK.vel[k+1]*dt;SPK.pos[k+2]+=SPK.vel[k+2]*dt;
+  if(SPK.pos[k+1]<.02&&SPK.col[k]>=.5){SPK.pos[k+1]=.02;SPK.vel[k+1]*=-.3;SPK.vel[k]*=.6;SPK.vel[k+2]*=.6;}if(SPK.life[i]<=0)SPK.pos[k+1]=-99;}
+  SPK_G.attributes.position.needsUpdate=true;SPK_G.attributes.color.needsUpdate=true;
+  // دخان السيارات الخربانة
+  for(const c of CARS){if(c.damage>260&&c.group.visible&&Math.random()<dt*(c.damage>520?9:4)){const p=c.pos.clone().addScaledVector(c.fwd,c.zc+c.hl*.75);p.y=1.1;sparks(p,1,2);}}}
+// صدمة: صوت وشرار وقزاز ودعسة في الصاج
+function crashFx(A,B,p,sev){const pc=A===PCAR||B===PCAR;const now=performance.now();
+  if(!A._ct||now-A._ct>180){A._ct=now;if(sev>6)sfx('crash');if(pc)shake(Math.min(.7,sev/30));}
+  sparks(p,Math.min(40,6+sev*1.5|0),0);if(sev>13)sparks(p,Math.min(20,sev|0),1);
+  A.damage=(A.damage||0)+sev;if(B)B.damage=(B.damage||0)+sev;
+  if(pc||A.mine||A===playerCar()){dent(A,p,sev);if(B)dent(B,p,sev);}
+  for(const c of [A,B])if(c&&c.ai&&c!==PCAR&&c.ai.axis){c.ai.stun=1.5+Math.random();if(sev>8&&Math.random()<.5)setTimeout(()=>{if(c.pos.distanceTo(player.pos)<40)sfx('horn');},700);}}
+function dent(c,wp,sev){if(!c||!c.bodyMesh||sev<6)return;c.dentSum=c.dentSum||0;if(c.dentSum>2.2)return;
+  if(!c.dented){c.bodyMesh.geometry=c.bodyMesh.geometry.clone();c.dented=true;}
+  const g=c.bodyMesh.geometry,P=g.attributes.position;c.bodyMesh.updateMatrixWorld();const lp=c.bodyMesh.worldToLocal(wp.clone());
+  const bb=c.G.body.boundingBox;const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,cy=(bb.min.y+bb.max.y)/2;
+  const R=Math.min(1.1,.5+sev*.025),dep=Math.min(.22,sev*.011);let moved=0;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const dx=x-lp.x,dz=z-lp.z,dy=(y-lp.y)*.7;const d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>R)continue;
+    const w=(1-d/R);const k=dep*w*w;let nx=cx-x,nz=cz-z,ny=(cy-y)*.3;const L=Math.hypot(nx,ny,nz)||1;
+    P.setXYZ(i,x+nx/L*k+rnd(-.006,.006)*w,y+ny/L*k-k*.25,z+nz/L*k+rnd(-.006,.006)*w);moved++;}
+  if(moved){P.needsUpdate=true;g.computeVertexNormals();c.dentSum+=dep;}}
+function repairCar(c){if(c.dented){c.bodyMesh.geometry.dispose();c.bodyMesh.geometry=c.G.body;c.dented=false;}c.dentSum=0;c.damage=0;}
 function carCollisions(){
   for(let i=0;i<CARS.length;i++){const A=CARS[i];if(!A.group.visible)continue;
     for(let j=i+1;j<CARS.length;j++){const B=CARS[j];if(!B.group.visible)continue;
@@ -1276,8 +1317,15 @@ function carCollisions(){
         const n=q.clone().sub(p).setY(0).normalize();const pen=ra+rb-d;
         const ma=A.static?0:A.police?.25:1,mb=B.static?0:B.police?.25:1;const tot=ma+mb||1;
         A.pos.addScaledVector(n,-pen*ma/tot);B.pos.addScaledVector(n,pen*mb/tot);
-        const rel=Math.abs(A.v-B.v);if(rel>6){sfx('crash');if(A===playerCar()||B===playerCar())shake(Math.min(.5,rel/40));}
-        const va=A.v,vb=B.v;if(ma)A.v=lerp(va,vb,.5)*.7;if(mb)B.v=lerp(vb,va,.5)*.7;if(B.static&&!A.static)A.v*=.4;
+        // دفعة فيزيائية على اتجاه الصدمة + لفّة
+        const VA=A.fwd.clone().multiplyScalar(A.v).addScaledVector(A.right,A.vl),VB=B.fwd.clone().multiplyScalar(B.v).addScaledVector(B.right,B.vl);
+        const rel=VB.clone().sub(VA).dot(n);
+        if(rel<0){const wa=A.static?0:A.police?.6:1,wb=B.static?0:B.police?.6:1;const im=-(1.25)*rel/((wa+wb)||1);
+          VA.addScaledVector(n,-im*wa);VB.addScaledVector(n,im*wb);
+          const cp=p.clone().add(q).multiplyScalar(.5);
+          if(wa){const o=cp.clone().sub(A.pos);A.spinV=clamp((A.spinV||0)+(o.z*(-n.x)-o.x*(-n.z))*im*.09,-3,3);A.v=VA.dot(A.fwd);A.vl=VA.dot(A.right);}
+          if(wb){const o=cp.clone().sub(B.pos);B.spinV=clamp((B.spinV||0)+(o.z*n.x-o.x*n.z)*im*.09,-3,3);B.v=VB.dot(B.fwd);B.vl=VB.dot(B.right);}
+          if(-rel>3)crashFx(A,B,cp.setY(.7),-rel);}
       }}
     }}
 }
@@ -1403,6 +1451,7 @@ function laneTarget(a,pos,ahead){// نقطة هدف على المسار
   const o=a.off||LANES[1];if(a.axis=='x'){return new V3(pos.x+a.dir*ahead,0,a.L+a.dir*o);}return new V3(a.L-a.dir*o,0,pos.z+a.dir*ahead);}
 function updTrafficAI(c,dt){
   const a=c.ai;
+  if(a.stun>0){a.stun-=dt;c.ctrl.th=0;c.ctrl.br=1;c.ctrl.st=0;return;}
   if(a.wp&&a.wp.length){// نقاط خروج (يطلع من المعرض بدون ما يصدم العمدان)
     const w=a.wp[0];const dx=w.x-c.pos.x,dz=w.z-c.pos.z;
     if(dx*dx+dz*dz<9){a.wp.shift();}else{const dh=angWrap(Math.atan2(dx,dz)-c.h);c.ctrl.st=clamp(dh*2.4,-1,1);const tv=Math.abs(dh)>.5?3.5:7;c.ctrl.th=c.v<tv?.7:0;c.ctrl.br=c.v>tv+1.5?.6:0;a.prevAlong=null;return;}}
@@ -1875,19 +1924,28 @@ function setNight(on){
   SAVE.night=on;save();
   skyU.top.value.set(on?0x050a1a:0x3b82d6);skyU.bot.value.set(on?0x1a2238:0xdfe8ee);skyU.night.value=on?1:0;
   hemi.intensity=on?.35:1.1;hemi.color.set(on?0x8fa6d8:0xcfe6ff);sun.intensity=on?.35:2.3;sun.color.set(on?0x9db4ff:0xfff1dc);
-  scene.fog.color.set(on?0x0b1020:0xd4dfe7);scene.environment=on?null:window.__ENV;
+  scene.fog.color.set(on?0x0b1020:0xd4dfe7);scene.environment=on?window.__ENVN:window.__ENV;
   MAT.lampHead.emissive.set(on?0xffd28a:0x000000);MAT.lampHead.emissiveIntensity=on?2.2:0;MAT.lampPoolMesh.visible=on;MAT.lampPool.opacity=on?1:0;MAT.lampGlow.visible=on;for(const l of HARA_LAMPS)l.material.emissive.set(on?0xffc66e:0x000000);
-  for(const m of BUILD_MATS){const t=(on?m.userData.f.night:m.userData.f.day).clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.copy(m.userData.rep);m.map=t;m.emissive=new THREE.Color(on?0xffffff:0x000000);m.emissiveMap=on?t:null;m.emissiveIntensity=on?.55:0;m.needsUpdate=true;}
+  prepNightMats();for(const m of BUILD_MATS){const t=on?m.userData.tN:m.userData.tD;m.map=t;m.emissiveMap=t;m.emissive.set(on?0xffffff:0x000000);m.emissiveIntensity=on?.55:0;}
   for(const b of HALL_LIGHTS)b.material.emissiveIntensity=on?2.5:0;
   for(const c of CARS)c.lights.forEach(l=>l.visible=on);
-  if(on&&!hallLight){hallLight=new THREE.PointLight(0xffc977,60,60,1.5);hallLight.position.set(PLACES.hall.x,8,PLACES.hall.z);scene.add(hallLight);}
-  if(hallLight)hallLight.visible=on;
-  if(on&&!window.__showL){const sl=[];for(const dx of [-26,0,26]){const l=new THREE.PointLight(0xfff0d0,45,40,1.6);l.position.set(SHOW.x+dx,6.4,SHOW.z-24);scene.add(l);sl.push(l);}window.__showL=sl;}
-  if(window.__showL)window.__showL.forEach(l=>l.visible=on);
+  initLights();hallLight.intensity=on?60:0;window.__showL.forEach(l=>l.intensity=on?45:0);
   if(on&&SAVE.mission>=8&&typeof setupWedding=='function'&&player)setupWedding();
   if(!on&&amer&&amer.ai&&amer.ai.mode=='dance'){amer.ai={mode:'stand',home:new V3(SHOW.x+10,0,SHOW.z-3)};amer.dance=0;amer.pos.set(SHOW.x+10,0,SHOW.z-3);if(abu&&abu.ai&&abu.ai.mode=='dance'){abu.ai={mode:'follow',lead:player,ox:1.5,oz:-1.3};abu.dance=0;}}
 }
 let hallLight=null;
+// الأنوار موجودة دايم (بالنهار قوتها صفر) عشان ما تعلق اللعبة لما يتغير الليل والنهار
+function initLights(){if(hallLight)return;hallLight=new THREE.PointLight(0xffc977,0,60,1.5);hallLight.position.set(PLACES.hall.x,8,PLACES.hall.z);scene.add(hallLight);
+  const sl=[];for(const dx of [-26,0,26]){const l=new THREE.PointLight(0xfff0d0,0,40,1.6);l.position.set(SHOW.x+dx,6.4,SHOW.z-24);scene.add(l);sl.push(l);}window.__showL=sl;}
+let _nmPrep=false;
+function prepNightMats(){if(_nmPrep)return;_nmPrep=true;for(const m of BUILD_MATS){const mk=f=>{const t=f.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.copy(m.userData.rep);return t;};
+  m.userData.tD=mk(m.userData.f.day);m.userData.tN=mk(m.userData.f.night);m.map=m.userData.tD;m.emissiveMap=m.userData.tD;m.emissive=new THREE.Color(0);m.emissiveIntensity=0;m.needsUpdate=true;}}
+// ضبط الجودة تلقائي: إذا الجوال ثقل ينزل الدقة لحاله عشان ما تعلق
+const PERF={t:0,n:0,lvl:0,ok:0,slow:0};
+function perfTick(raw){if(raw>.25){PERF.t=0;PERF.n=0;return;}PERF.t+=raw;PERF.n++;if(PERF.t<2.5)return;const fps=PERF.n/PERF.t;PERF.t=0;PERF.n=0;
+  if(fps<28){if(PERF.lvl<4){PERF.lvl++;applyPerf();}PERF.ok=0;}else if(fps>55){if(++PERF.ok>=6&&PERF.lvl>0&&PERF.lvl<3){PERF.lvl--;applyPerf();PERF.ok=0;}}else PERF.ok=0;}
+function applyPerf(){const base=Math.min(devicePixelRatio,QUALITY>=2?2:QUALITY==1?1.5:1);renderer.setPixelRatio(Math.max(.8,base*[1,.85,.72,.62,.55][PERF.lvl]));
+  if(PERF.lvl>=3&&sun.castShadow){sun.castShadow=false;}}
 // ===================== السيارة واللاعب =====================
 let PCAR=null;function playerCar(){return PCAR;}
 function enterCar(c){
@@ -2109,7 +2167,7 @@ const CCM=(()=>{
       wOff=Mq.sub(PRE+'e/'+key(n)+'/#',d=>{if(!d||!d.id||typeof d.a!=='number')return;const ev=cacheOf(n);if(ev[d.id])return;ev[d.id]=d;apply(n,ev);
         if(d.a>0&&Date.now()-wT0>2500&&onDeposit)onDeposit(d.a);});
       Mq.sub(PRE+'a/'+key(n),d=>{if(d&&d.name&&low(d.name)===low(n)){const was=gj('mk_opened','')===low(n);pj('mk_opened',low(n));if(!was&&Date.now()-wT0>2500&&onDeposit)onDeposit(0);}});}
-    Mq.connect().then(k=>{wAlive=!!k;Mq.resub();});wLast=Date.now();}
+    const live=Mq.socks.some(w=>w.readyState===1);if(live){wAlive=true;Mq.resub();}else if(Date.now()-wLast>10000){wLast=Date.now();Mq.connect().then(k=>{wAlive=!!k;Mq.resub();});}}
   setInterval(watch,1000);
   async function buy(price,what){
     const op=await opened();if(op===null)return'تأكد إن النت شغال وجرب مرة ثانية';
@@ -2449,7 +2507,10 @@ function tuningScreen(B,again){$('phT').textContent='زينة السيارات';
   NEONS.forEach(([v,n])=>{h+=`<button class="chip ${t.neon===v?'on':''}" data-k="neon" data-v="${v}">${n}</button>`;});
   h+=`</div><div style="opacity:.8;margin:12px 0 6px">تنزيل السيارة · ${fmt(TPRICE.low)} ريال</div><div>`;
   [[false,'عادي'],[true,'منزّلة']].forEach(([v,n])=>{h+=`<button class="chip ${t.low===v?'on':''}" data-k="low" data-v="${v}">${n}</button>`;});
+  const rp=Math.round(Math.min(8000,(c.damage||0)*6+(c.dentSum||0)*2000)/50)*50;
+  h+=`</div><div class="row" style="margin-top:12px"><span>🔧 تصليح السيارة<br><small>${rp?'فيها صدمات وخراب':'سليمة'}</small></span>${rp?`<button class="btn s g" id="fixB">${fmt(rp)} ريال</button>`:'<b>✔️</b>'}</div>`;
   B.innerHTML=h+'</div>';
+  if($('fixB'))$('fixB').onclick=()=>{if(!spendMoney(rp)){toast('فلوسك ما تكفي');return;}repairCar(c);sfx('cash');toast('رجعت السيارة مثل الجديدة');again();};
   B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;v=v=='null'?null:v=='true'?true:v=='false'?false:+v;
     if(t[k]===v)return;if(k=='neon'&&level()<4){toast('النيون يفتح بالمستوى ٤');return;}if(!spendMoney(TPRICE[k])){toast('فلوسك ما تكفي');return;}t[k]=v;c.applyTune(t);sfx('cash');
     if(c.mine){SAVE.tune=t;save();}toast(c.mine?'تمت الزينة وانحفظت لسيارتك':'تمت الزينة');again();});}
@@ -2513,7 +2574,7 @@ function updWheel(dt){if(WHEEL.id===null)WHEEL.rot*=1-clamp(dt*7,0,1);$('wheel')
 let last=performance.now(),started=false,hpRegen=0;
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=Math.min(.05,(now-last)/1000);last=now;if(!started){renderer.render(scene,camera);return;}
+  const _raw=(now-last)/1000;let dt=Math.min(.05,_raw);last=now;perfTick(_raw);if(!started){renderer.render(scene,camera);return;}
   readKeys();
   USE=null;
   // سيارة قريبة
@@ -2542,7 +2603,7 @@ function frame(now){
   if(player.state!='down'){hpRegen+=dt;if(hpRegen>1){hpRegen=0;player.hp=Math.min(player.maxHp,player.hp+2);}}
   $('hpI').style.width=(player.hp/player.maxHp*100)+'%';
   if(player.hp<=0&&player.state=='down'&&!MS.dead){MS.dead=true;clearWanted(false);calmDown();setTimeout(removePolice,2200);banner('انضربت!','بترجع للمعرض',2.5);setTimeout(()=>{fade(true);setTimeout(()=>{player.hp=player.maxHp;player.state='normal';player.pos.set(SHOW.x-6,0,SHOW.z-2);player.fall=0;for(const g of gang){if(g.hp<=0)continue;g.ai={mode:'stand',home:g.pos.clone(),faceP:g.pos};}if(SAVE.mission==6&&MS.stage==2){MS.stage=1;for(const g of gang){g.hp=g.maxHp;g.state='normal';g.ai={mode:'stand',home:g.pos.clone(),faceP:g.pos};}}fade(false);MS.dead=false;},700);},1800);}
-  policeTick(dt);updGunFx(dt);updWeather(dt);updWheel(dt);
+  policeTick(dt);updGunFx(dt);updWeather(dt);updWheel(dt);updSparks(dt);
   manageWorld(dt);cull();updBlood(dt);fireworks(dt);weddingMusic(dt);
   // العلامة
   if(MK){const p=MK.follow?MK.follow.pos:MK.pos;marker.position.set(p.x,0,p.z);if(MK.follow)marker.position.y=MK.follow.G?MK.follow.G.hgt:1.9;marker.userData.arr.position.y=4+Math.sin(now/250)*.3;marker.rotation.y+=dt;}
@@ -2559,6 +2620,7 @@ requestAnimationFrame(frame);
 // ===================== البداية =====================
 updMoney();if(SAVE.showName)setShowName(SAVE.showName);
 loadCars().then(()=>{
+  initLights();prepNightMats();setTimeout(()=>{try{renderer.compile(scene,camera);}catch(e){}},50);
   refreshShowroom();
   // سيارات السوق (للزينة)
   const mk=['camry','tahoe','patrol','tahoe25','camry','patrol','tahoe','camry'];
