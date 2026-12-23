@@ -1300,7 +1300,7 @@ function crashFx(A,B,p,sev){const pc=A===PCAR||B===PCAR;const now=performance.no
   for(const c of [A,B])if(c&&c.ai&&c!==PCAR&&c.ai.axis){c.ai.stun=1.5+Math.random();if(sev>8&&Math.random()<.5)setTimeout(()=>{if(c.pos.distanceTo(player.pos)<40)sfx('horn');},700);}}
 function dent(c,wp,sev){if(!c||!c.bodyMesh||sev<6)return;c.dentSum=c.dentSum||0;if(c.dentSum>2.2)return;
   if(!c.dented){c.bodyMesh.geometry=c.bodyMesh.geometry.clone();c.dented=true;}
-  const g=c.bodyMesh.geometry,P=g.attributes.position;c.bodyMesh.updateMatrixWorld();const lp=c.bodyMesh.worldToLocal(wp.clone());
+  const g=c.bodyMesh.geometry,P=g.attributes&&g.attributes.position;if(!P||!P.getX)return;c.bodyMesh.updateMatrixWorld();const lp=c.bodyMesh.worldToLocal(wp.clone());
   const bb=c.G.body.boundingBox;const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,cy=(bb.min.y+bb.max.y)/2;
   const R=Math.min(1.1,.5+sev*.025),dep=Math.min(.22,sev*.011);let moved=0;
   for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const dx=x-lp.x,dz=z-lp.z,dy=(y-lp.y)*.7;const d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>R)continue;
@@ -2142,7 +2142,7 @@ const CCM=(()=>{
       const ev=Object.assign({},old);r.forEach(e=>{if(e&&e.id&&typeof e.a==='number')ev[e.id]=e});
       const keep=[];pend().forEach(e=>{if(low(e.n)!==low(n)){keep.push(e);return}if(!r.some(x=>x&&x.id===e.id)){ev[e.id]=e;keep.push(e);Mq.pub(evTop(n,e.id),e,true)}});
       pj(PK,keep);apply(n,ev);_at=Date.now();
-      if(_reg!==low(n)){_reg=low(n);Mq.pub(PRE+'p/'+key(n),{name:n,owner:me,t:Date.now()},true)}
+      if(_reg!==low(n)){_reg=low(n);Mq.pub(PRE+'p/'+key(n),Object.assign({name:n,owner:me,t:Date.now()},SAVE.ccPh?{ph:SAVE.ccPh,s:SAVE.ccS}:{}),true)}
       return true})();
     _sy=Promise.race([job,new Promise(r=>setTimeout(()=>r(false),15000))]).catch(()=>false).finally(()=>{_sy=null});
     return _sy}
@@ -2152,7 +2152,19 @@ const CCM=(()=>{
     if(!n)return'اكتب اسمك';if(n.length>20)return'الاسم طويل، خله ٢٠ حرف أو أقل';
     const r=await Mq.get(PRE+'p/'+key(n),1500);if(r===null)return'تأكد إن النت شغال وجرب مرة ثانية';
     if(r.some(d=>d&&d.owner&&d.owner!==me))return'هالاسم محجوز للاعب ثاني، اختر اسم ثاني';
-    SAVE.ccName=n;save();_reg=low(n);await Mq.pub(PRE+'p/'+key(n),{name:n,owner:me,t:Date.now()},true);sync(true);return null}
+    const old=r.find(d=>d&&d.owner===me&&d.ph);// نحافظ على كلمة السر إذا كانت محطوطة
+    if(old&&!SAVE.ccPh){SAVE.ccPh=old.ph;SAVE.ccS=old.s;}
+    SAVE.ccName=n;save();_reg=low(n);await Mq.pub(PRE+'p/'+key(n),Object.assign({name:n,owner:me,t:Date.now()},SAVE.ccPh?{ph:SAVE.ccPh,s:SAVE.ccS}:{}),true);sync(true);return null}
+  // كلمة سر الدخول: تنحفظ مشفّرة مع الاسم، والمحفظة تطلبها لما تدخل من جوال ثاني
+  async function hashPw(n,pw,salt){const enc=new TextEncoder();const k=await crypto.subtle.importKey('raw',enc.encode(String(pw)),'PBKDF2',false,['deriveBits']);
+    const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt+'|'+key(n)),iterations:60000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  async function rec(n){const r=await Mq.get(PRE+'p/'+key(n),1600);if(r===null)return null;return r.find(d=>d&&d.owner&&d.name&&low(d.name)===low(n))||false}
+  async function setPass(n,pw){const s=Math.random().toString(36).slice(2,12);const ph=pw?await hashPw(n,pw,s):null;
+    if(ph){SAVE.ccPh=ph;SAVE.ccS=s;}else{delete SAVE.ccPh;delete SAVE.ccS;}save();
+    const ok=await Mq.pub(PRE+'p/'+key(n),Object.assign({name:n,owner:me,t:Date.now()},ph?{ph,s}:{}),true);return ok!==false}
+  async function checkPass(n,pw){const d=await rec(n);if(d===null)return'NET';if(!d||!d.ph)return'NOPW';return(await hashPw(n,pw,d.s))===d.ph?d:'BAD'}
+  // ترجع حسابك على جوال جديد: إذا كلمة السر صح يصير هذا الجوال صاحب الاسم
+  function adopt(o){me=o;try{localStorage.setItem('mk_dev',o)}catch(e){}}
   async function free(n){n=String(n||'').trim().replace(/\s+/g,' ');const r=await Mq.get(PRE+'p/'+key(n),1500);if(r===null)return null;return !r.some(d=>d&&d.owner&&d.owner!==me);}
   // المساعد الأول: يشوف إذا فتحت حساب المحفظة لمعرض المشاكل
   async function opened(n){n=n||name();if(!n)return false;if(gj('mk_opened','')===low(n))return true;
@@ -2179,7 +2191,7 @@ const CCM=(()=>{
   setTimeout(()=>sync(),4000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(true)});
   setInterval(()=>{if(pend().length)sync(true)},20000);
-  return{W,sync,register,buy,name,free,opened,alive:()=>wAlive,set onChange(f){onChange=f},set onDeposit(f){onDeposit=f}};
+  return{W,sync,register,buy,name,free,opened,setPass,checkPass,adopt,rec,alive:()=>wAlive,set onChange(f){onChange=f},set onDeposit(f){onDeposit=f}};
 })();
 window.CCM=CCM;
 const WALLET_URL='https://tgfhudeyf.github.io/cc/?g=mk';
@@ -2284,9 +2296,20 @@ function openPhone(screen){
       <div class="row"><span>الطقس</span><button class="btn s" id="wxB">${{auto:'يتغير لحاله',rain:'مطر',clear:'صحو'}[SAVE.wx||'auto']}</button></div>
       <div class="row"><span>السواقة</span><button class="btn s" id="ctlB">${useWheel()?'بالطارة':'بالعصا'}</button></div>
       <div style="margin:8px 0 4px;opacity:.85">شكل الطارة</div><div id="wpk"></div>
+      <div style="margin:10px 0 4px;opacity:.85">الحساب</div>
+      <div class="row"><span>🔐 كلمة سر دخول المحفظة<br><small style="opacity:.7">${SAVE.hasPw||SAVE.ccPh?'حسابك في المحفظة محمي بكلمة سر':'ما سويت كلمة سر للحين'}</small></span><button class="btn s" id="pwSetB">${SAVE.hasPw||SAVE.ccPh?'شوف كلمة السر':'أنشئ كلمة سر'}</button></div>
       <div class="row"><span>ارجع للمعرض</span><button class="btn s d" id="tpB">رجوع</button></div>
       <div class="row"><span>لعبة جديدة</span><button class="btn s d" id="rstB">مسح الحفظ</button></div>`;
       B.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{localStorage.setItem('mshakel_q',b.dataset.q);location.reload();});
+      $('pwSetB').onclick=async()=>{const n=SAVE.ccName||SAVE.pName;if(!n){toast('اختر اسمك أول');return;}
+        if(SAVE.hasPw||SAVE.ccPh){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:80;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px';
+          d.innerHTML=`<div style="max-width:380px;width:100%;background:#111827;border:2px solid #ffcc33;border-radius:18px;padding:16px;text-align:center;line-height:1.9"><div style="font-size:20px;font-weight:900;color:#ffcc33">كلمة السر حقتك 🔐</div>`+
+            (SAVE.ccPw?`<div style="direction:ltr;font-size:32px;font-weight:900;letter-spacing:.25em;margin:8px 0">${String(SAVE.ccPw).replace(/[^0-9]/g,'')}</div><div style="font-size:13px;opacity:.8">لا تعطيها أحد. إذا دخلت المحفظة من جوال ثاني: اكتب اسمك «${n.replace(/[<>&]/g,'')}» وبعدها كلمة السر هذي.</div>`
+            :`<div style="font-size:14px;opacity:.85;margin:8px 0">كلمة السر محفوظة بس ما نقدر نعرضها على هالجوال لأنها انحفظت قبل هالتحديث. سوّ كلمة سر جديدة وتقدر تشوفها بعدين.</div><button class="btn s d" id="pwNewB">سوّ كلمة سر جديدة</button>`)+
+            `<div style="margin-top:12px"><button class="btn g" id="pwCloseB">طيب</button></div></div>`;
+          document.body.appendChild(d);d.querySelector('#pwCloseB').onclick=()=>d.remove();
+          const nb=d.querySelector('#pwNewB');if(nb)nb.onclick=async()=>{d.remove();closePhone&&closePhone();await askPassword(n);};return;}
+        if(typeof closePhone==='function')closePhone();await askPassword(n);};
       $('sndB').onclick=()=>{SOUND=!SOUND;localStorage.setItem('mshakel_snd',SOUND?'1':'0');if(MASTER)MASTER.gain.value=SOUND?.7:0;show('set');};
       $('nightB').onclick=()=>{setNight(!SAVE.night);show('set');};
       $('wxB').onclick=()=>{const L=['auto','rain','clear'];SAVE.wx=L[(L.indexOf(SAVE.wx||'auto')+1)%3];save();show('set');};
@@ -2424,6 +2447,7 @@ function askName(){return new Promise(done=>{
     const err=await CCM.register(n);busy=false;B.textContent='تأكيد';
     if(!err){SAVE.pName=n;SAVE.ccReg=1;save();msg('تم! أهلاً '+n,true);setTimeout(()=>{S.classList.add('hide');done(n);},600);return;}
     if(err.indexOf('محجوز')>=0){msg('الاسم «'+n+'» مأخوذ، أحد ثاني سجّل فيه. اختر واحد من هذي:');
+      if(CCM.checkPass){const rc=await CCM.rec(n);if(rc&&rc.ph)askReclaim(n).then(async()=>{const e2=await CCM.register(n);if(!e2){SAVE.pName=n;SAVE.ccReg=1;SAVE.pwAsked=1;SAVE.hasPw=1;save();S.classList.add('hide');done(n);}});}
       const cand=[];const base=n.replace(/[\u0660-\u0669]+$/,'');while(cand.length<7){const c=base+arDigits(cand.length<3?Math.floor(rnd(1,10))+cand.length*3:Math.floor(rnd(10,999)));if(!cand.includes(c)&&c!==n)cand.push(c);}
       const res=await Promise.all(cand.map(c=>CCM.free(c).catch(()=>null)));const ok=cand.filter((c,i)=>res[i]!==false).slice(0,3);
       ok.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>{I.value=c;G.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));};G.appendChild(b);});return;}
@@ -2570,6 +2594,38 @@ const WHEEL={rot:0,id:null,last:0};
   let md=false;cv.addEventListener('mousedown',e=>{md=true;WHEEL.id='m';WHEEL.last=ang(e);});addEventListener('mousemove',e=>{if(md){const a=ang(e);WHEEL.rot=clamp(WHEEL.rot+angWrap(a-WHEEL.last),-2.4,2.4);WHEEL.last=a;}});addEventListener('mouseup',()=>{if(md){md=false;WHEEL.id=null;}});}
 function useWheel(){return SAVE.ctl!='joy';}
 function updWheel(dt){if(WHEEL.id===null)WHEEL.rot*=1-clamp(dt*7,0,1);$('wheel').style.transform=`rotate(${WHEEL.rot}rad)`;}
+// ===================== كلمة سر الدخول =====================
+const PW_WHY='لأن لو أظهرت اسمك للجميع، واسمك هذا مربوط في المحفظة وفيها فلوس، الناس بيدخلون على نفس اسمك ويشترون أي شي. هذي فايدة كلمة سر الدخول: تأمّن حسابك في المحفظة. لو غيّرت جوالك وتبي تدخل المحفظة، تكتب اسمك في لعبة معرض المشاكل، وبعدين تطلب منك كلمة السر عشان تتأكد إنه إنت أو لا. فدخّل كلمة السر اللي بتسجلها الحين، أو اضغط «ما حطيت كلمة سر» ويشوف إذا إنت صادق إنك ما حطيت كلمة سر، فيدخلك على حسابك في المحفظة. أما إذا إنت حاط كلمة سر، بيقولك: خطأ، إنت حاط كلمة سر. فإنت بكيفك، تبي تحط كلمة سر أو لا.';
+function pwWhy(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:80;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px';
+  d.innerHTML=`<div style="max-width:420px;background:#111827;border:2px solid #ffcc33;border-radius:18px;padding:16px;text-align:center;line-height:1.9;font-size:15px"><div style="font-size:20px;font-weight:900;color:#ffcc33;margin-bottom:6px">ليش كلمة السر؟ 🔒</div>${PW_WHY}<div style="margin-top:12px"><button class="btn g">فهمت</button></div></div>`;
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);}
+function askPassword(n){return new Promise(done=>{
+  const S=$('nameScr'),box=S.querySelector('.box');S.classList.remove('hide');const old=box.innerHTML;
+  box.innerHTML=`<div style="font-size:22px;font-weight:900;color:#ffcc33">كلمة سر الدخول</div>
+    <div style="opacity:.85;font-size:14px;margin-top:6px;line-height:1.7">حط كلمة سر بالأرقام لحسابك «${n}»</div>
+    <div style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="pwIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="أرقام بس" style="flex:1;margin:0;font-family:inherit;font-size:20px;text-align:center;border-radius:12px;border:1px solid #555;background:#000;color:#fff;padding:12px;-webkit-user-select:text;user-select:text">
+      <button class="btn s" id="pwWhyB" style="white-space:nowrap">ليش؟</button></div>
+    <div id="pwMsg" style="min-height:22px;font-size:14px"></div>
+    <div><button class="btn g" id="pwOk">حفظ كلمة السر</button></div>
+    <div style="margin-top:10px"><button class="btn s d" id="pwNo">لا، لا تحط كلمة سر</button></div>`;
+  const M=$('pwMsg'),I=$('pwIn');I.oninput=()=>{I.value=I.value.replace(/[^0-9٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));};
+  $('pwWhyB').onclick=pwWhy;
+  const fin=v=>{box.innerHTML=old;S.classList.add('hide');done(v);};
+  $('pwNo').onclick=()=>{SAVE.pwAsked=1;SAVE.hasPw=0;save();fin(false);};
+  $('pwOk').onclick=async()=>{const p=I.value;if(p.length<4){M.style.color='#ff7b7b';M.textContent='خلها ٤ أرقام أو أكثر';return;}
+    M.style.color='#4be27a';M.textContent='لحظة… أحفظها';
+    if(!SAVE.ccReg){const e=await CCM.register(n);if(e){M.style.color='#ff7b7b';M.textContent=e;return;}SAVE.ccReg=1;save();}
+    const ok=await CCM.setPass(n,p);
+    if(!ok){M.style.color='#ff7b7b';M.textContent='تأكد إن النت شغال وجرب مرة ثانية';return;}
+    SAVE.pwAsked=1;SAVE.hasPw=1;SAVE.ccPw=p;save();M.textContent='تم حفظ كلمة السر ✅';setTimeout(()=>fin(true),700);};});}
+// الاسم محجوز؟ إذا هو اسمك وحاط له كلمة سر، تقدر ترجعه بكلمة السر
+function askReclaim(n){return new Promise(done=>{const G=$('nameSug');const d=document.createElement('div');d.style.cssText='width:100%;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff22';
+  d.innerHTML=`<div style="font-size:14px;opacity:.9;margin-bottom:6px">إذا «${n}» اسمك من جوال قبل، اكتب كلمة السر حقته:</div><div style="display:flex;gap:6px"><input id="rcIn" type="password" inputmode="numeric" placeholder="كلمة السر" style="flex:1;margin:0;font-size:18px;text-align:center;border-radius:10px;border:1px solid #555;background:#000;color:#fff;padding:9px"><button class="chip" id="rcB">دخول</button></div><div id="rcM" style="font-size:13px;margin-top:4px"></div>`;
+  G.appendChild(d);$('rcB').onclick=async()=>{const r=await CCM.checkPass(n,$('rcIn').value.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)));const M=$('rcM');
+    if(r==='NET'){M.style.color='#ff7b7b';M.textContent='تأكد إن النت شغال';return;}
+    if(r==='NOPW'){M.style.color='#ff7b7b';M.textContent='هذا الاسم ما له كلمة سر، ما نقدر نرجعه لك';return;}
+    if(r==='BAD'){M.style.color='#ff7b7b';M.textContent='❌ كلمة السر غلط';return;}
+    CCM.adopt(r.owner);SAVE.ccPh=r.ph;SAVE.ccS=r.s;SAVE.ccPw=$('rcIn').value.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x));save();M.style.color='#4be27a';M.textContent='✅ رجع لك اسمك';done(true);};});}
 // ===================== الحلقة =====================
 let last=performance.now(),started=false,hpRegen=0;
 function frame(now){
@@ -2636,6 +2692,7 @@ $('newBtn').onclick=()=>{if(confirmReset()){localStorage.removeItem(SAVE_KEY);lo
 $('playBtn').onclick=async()=>{
   initAudio();
   if(!SAVE.pName){if(SAVE.ccName&&!checkName(SAVE.ccName)){SAVE.pName=SAVE.ccName;save();}else{$('menu').classList.add('hide');await askName();}}
+  if(SAVE.pName&&!SAVE.pwAsked&&CCM.setPass){$('menu').classList.add('hide');await askPassword(SAVE.pName);}
   LOOKS.player.name=SAVE.pName;player.name=SAVE.pName;
   if(SAVE.pName&&!SAVE.ccReg){CCM.register(SAVE.pName).then(e=>{if(!e){SAVE.ccReg=1;save();}});}
   if(SAVE.pendName&&!SAVE.ccName){CCM.register(SAVE.pendName).then(e=>{if(!e){delete SAVE.pendName;save();}});}
